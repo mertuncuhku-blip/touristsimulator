@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bağlantı denemesi · Tourist Simulator 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#131C33">
+<link rel="icon" type="image/png" href="simge-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=DM+Mono&family=Sofia+Sans:wght@400;600;800&display=swap">
+<style>
+/* Oyunun renkleri ve yazıları (css/style.css) */
+:root { --ink: #131C33; --soft: #4C5670; --paper: #F1F4F6; --line: #C9D2D9; --sign: #FFC629; --good: #1F7D53; --bad: #B5302C; --warn: #8A5A00; }
+* { box-sizing: border-box; } body { margin: 0; background: var(--ink); color: var(--ink); font: 17px/1.4 "Sofia Sans", system-ui, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+h1, h2, .btn { font-family: "Big Shoulders Display", "Arial Narrow", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1.05; margin: 0; }
+h1 { color: #fff; font-size: 34px; } h2 { font-size: 26px; text-wrap: balance; } h2.iyi { color: var(--good); } h2.orta { color: var(--warn); } h2.kotu { color: var(--bad); } p { margin: 0; text-wrap: pretty; }
+section { background: var(--paper); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+ol { list-style: none; margin: 0; padding: 0; } li { display: grid; grid-template-columns: 14px 1fr auto; gap: 2px 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); } li b { font-weight: 800; }
+li i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); } li.iyi i { background: var(--good); } li.kotu i { background: var(--bad); } li.orta i { background: #E8A020; }
+li small { grid-column: 2 / -1; font: 13px/1.3 "DM Mono", monospace; color: var(--soft); overflow-wrap: anywhere; } li span { font-variant-numeric: tabular-nums; }
+.btn { min-height: 50px; width: 100%; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 21px; background: var(--sign); color: #15171C; box-shadow: 0 3px 0 rgba(0, 0, 0, .28); cursor: pointer; } .btn.sade { background: none; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.btn:focus-visible, a:focus-visible { outline: 3px solid #2D4FA3; outline-offset: 2px; } .not { color: #C6CEE0; font-size: 14.5px; } .not a { color: #fff; } output { font-weight: 800; }
+</style>
+<script>window.TS_CONFIG = {"site":true,"brokers":[{"url":"wss://broker.emqx.io:8084/mqtt"},{"url":"wss://broker.hivemq.com:8884/mqtt"},{"url":"wss://test.mosquitto.org:8081/mqtt"},{"url":"wss://public.cloud.shiftr.io/","user":"public","pass":"public"},{"url":"wss://mqtt.eclipseprojects.io/mqtt"}]};</script>
+</head>
+<body><main>
+<h1>Bağlantı denemesi</h1>
+<section><h2 id="sonuc" aria-live="polite">Deneniyor…</h2><p id="soz">Telefonun, arkadaşlarınla buluşacağın sunucuları deniyor. En çok 12 saniye sürer.</p><ol id="liste"></ol>
+<button class="btn" id="kopya" type="button" disabled>Sonucu kopyala</button><button class="btn sade" id="yine" type="button" disabled>Yeniden dene</button></section>
+<section><h2>İki telefonla dene</h2><p>Bu bağlantıyı ikinci telefonda da aç. İki sayfa da açıkken birbirlerini görmeliler.</p><p>Başka telefon: <output id="oteki" aria-live="polite">henüz yok</output></p><button class="btn" id="gonder" type="button">Bağlantıyı gönder</button></section>
+<p class="not">Buradan yalnız rastgele sayılar gider; adın, konumun ya da oyun kaydın gitmez. Sunucular, her internet sayfası gibi, bağlanan telefonun IP adresini görür.</p>
+<p class="not"><a href="./">Oyuna git</a></p>
+</main>
+<script>setTimeout(function () { if (!window.BASLADI) { document.getElementById('sonuc').textContent = 'Sayfa tam yüklenmedi'; document.getElementById('soz').textContent = 'Bağlantını denetleyip sayfayı yenile. Sürerse tarayıcını güncelle.'; } }, 15000);</script>
+<script type="module">
+// Oyunun kendi ağ kodunu kullanır (js/net/mqtt.js, js/net/carrier_mqtt.js): burada çalışan, oyunda da çalışır. İlk bölüm sunucuları tek tek dener:
+// bağlan, bir konuyu dinle, oraya beş küçük paket yolla, geri gelme süresini ölç. İkinci bölüm oyundaki şifreli odanın aynısını açar.
+import { connect } from './k/5643e4569a/js/net/mqtt.js';
+import { open, brokerList } from './k/5643e4569a/js/net/carrier_mqtt.js';
+window.BASLADI = true;
+const $ = id => document.getElementById(id), sunucular = brokerList(), rastgele = n => crypto.getRandomValues(new Uint8Array(n)), onalti = n => Array.from(rastgele(n), v => v.toString(16).padStart(2, '0')).join('');
+const SOZ = { bekle: ['', 'deneniyor'], iyi: ['iyi', 'çalışıyor'], yok: ['kotu', 'yanıt vermedi'], ret: ['kotu', 'kabul etmedi'], sustu: ['orta', 'geri göndermedi'] };
+let sonuc = [], oteki = 0;
+
+function dene(s) {
+  return new Promise(ok => {
+    let c = null, bitti = false, i = 0, gitti = 0, paket = null; const sure = [], konu = `ts3d/deneme/${onalti(16)}`, basla = performance.now(); let acik = 0;
+    const bit = (d, neden = '') => { if (bitti) return; bitti = true; clearTimeout(z); c?.close(); sure.sort((a, b) => a - b); ok({ d, neden, ms: Math.round(sure[sure.length >> 1] || 0), acik: Math.round(acik) }); };
+    const z = setTimeout(() => bit(acik ? 'sustu' : 'yok'), 12000), yolla = () => { paket = rastgele(240); gitti = performance.now(); if (!c.publish(konu, paket)) bit('yok'); };
+    c = connect(s.url, { id: 'ts' + onalti(8), user: s.user, pass: s.pass,
+      onOpen: () => { acik = performance.now() - basla; c.subscribe(konu).then(yolla, () => bit('ret')); },
+      onMessage: (k, b) => { if (k !== konu || !paket || b.length !== paket.length || b.some((v, n) => v !== paket[n])) return; sure.push(performance.now() - gitti); if (++i < 5) setTimeout(yolla, 120); else bit('iyi'); },
+      onClose: neden => bit(neden.startsWith('refused') ? 'ret' : 'yok', neden) });
+  });
+}
+function satir(li, r) { const [sinif, soz] = SOZ[r.d]; li.className = sinif; li.querySelector('span').textContent = r.d === 'iyi' ? `${soz}, ${r.ms} ms` : soz; }
+async function hepsi() {
+  $('kopya').disabled = $('yine').disabled = true; $('sonuc').className = ''; $('sonuc').textContent = 'Deneniyor…'; $('liste').replaceChildren(); sonuc = [];
+  if (!sunucular.length) { $('sonuc').className = 'kotu'; $('sonuc').textContent = 'Sunucu listesi boş'; return; }
+  await Promise.all(sunucular.map(async (s, n) => {
+    const li = document.createElement('li'), ad = new URL(s.url).host; li.innerHTML = '<i></i><b></b><span></span><small></small>'; li.querySelector('b').textContent = `${n + 1}. sunucu`; li.querySelector('small').textContent = ad; $('liste').append(li); satir(li, { d: 'bekle' });
+    const r = await dene(s); sonuc[n] = { ad, ...r }; satir(li, r);
+  }));
+  const n = sonuc.filter(r => r.d === 'iyi').length, S = $('sonuc');
+  [S.className, S.textContent, $('soz').textContent] = n > 1 ? ['iyi', 'Bağlantın hazır', `${sunucular.length} sunucudan ${n} tanesi çalışıyor. Birlikte oynamak için biri bile yeter, ötekiler yedek.`]
+    : n ? ['orta', 'Bağlantı var, yedeği yok', 'Tek sunucu çalışıyor. Birlikte oynanır; o sunucu durursa bağlantı kopar.']
+      : ['kotu', 'Hiçbir sunucuya ulaşılamadı', 'Wi-Fi açıksa kapatıp mobil veriyle, mobil verideysen Wi-Fi ile yeniden dene.'];
+  $('kopya').disabled = $('yine').disabled = false;
+}
+const ozet = () => `Bağlantı denemesi ${new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}: ${sonuc.map(r => `${r.ad} ${r.d === 'iyi' ? `${r.ms} ms (açılış ${r.acik})` : SOZ[r.d][1] + (r.neden ? ` (${r.neden})` : '')}`).join('; ')}. Başka telefon: ${oteki}.${navigator.connection?.type ? ` Ağ: ${navigator.connection.type}.` : ''}`;
+async function kopyala(yazi, dugme, oldu) {
+  let tamam = false; try { await navigator.clipboard.writeText(yazi); tamam = true; } catch (e) { const t = document.createElement('textarea'); t.value = yazi; document.body.append(t); t.select(); try { tamam = document.execCommand('copy'); } catch (e2) { /* aşağıda söylenir */ } t.remove(); }
+  const eski = dugme.dataset.ad ||= dugme.textContent; dugme.textContent = tamam ? oldu : 'Kopyalanamadı, ekran görüntüsü al'; setTimeout(() => { dugme.textContent = eski; }, 2600);
+}
+$('kopya').onclick = e => kopyala(ozet(), e.currentTarget, 'Kopyalandı'); $('yine').onclick = hepsi;
+
+// ---- iki telefon: adresteki kod odanın adıdır; ilk açan yazar, bağlantıyı alan aynı odaya girer
+let kod = /^#dene=([a-z0-9-]{8,48})$/.exec(location.hash)?.[1]; if (!kod) { kod = `deneme-${onalti(8)}`; history.replaceState(null, '', `#dene=${kod}`); }
+const kisi = new Map(), say = () => { const L = [...kisi.values()], b = L.filter(mine => !mine).length; oteki = b; $('oteki').textContent = b ? `${b} tane görünüyor` : L.length ? 'yalnız bu telefonun öteki sekmesi' : 'henüz yok'; };
+const oda = open(kod, { open() { oda.send({ v: 1, a: 'idle', t: Date.now() }); }, lost() { $('oteki').textContent = 'bağlantı koptu, yeniden deneniyor'; }, refused() { $('oteki').textContent = 'bağlanılamadı'; }, peer(id, d, kim) { kisi.set(id, !!kim?.mine); say(); }, left(id) { kisi.delete(id); say(); } });
+$('gonder').onclick = async e => { const b = e.currentTarget; try { if (navigator.share) return await navigator.share({ title: 'Bağlantı denemesi', url: location.href }); } catch (h) { if (h.name === 'AbortError') return; } kopyala(location.href, b, 'Bağlantı kopyalandı'); };
+window.DENEME = { ozet, oda: () => oda.info(), sonuc: () => sonuc };
+hepsi();
+</script>
+</body>
+</html>

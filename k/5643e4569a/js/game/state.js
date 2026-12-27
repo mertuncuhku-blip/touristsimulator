@@ -1,0 +1,130 @@
+// Game state, save/load, money ledger and needs. No DOM and no three.js here.
+import { clamp } from '../core/util.js';
+import { ITEMS } from '../data/flights.js';
+import { cloud, cloudPush } from './cloud.js';
+
+const SAVE_KEY = 'ts3d.save.v1', SET_KEY = 'ts3d.settings.v1';
+const listeners = new Set();
+/** Subscribe to state changes (HUD redraw, autosave). */
+export const onChange = fn => { listeners.add(fn); return () => listeners.delete(fn); };
+export const changed = what => listeners.forEach(fn => { try { fn(what); } catch (e) { console.error(e); } });
+
+export const settings = { quality: 'medium', lefty: false, sens: 1, music: true, ambience: true, effects: true, marker: true, invertY: false };
+export function loadSettings() { try { Object.assign(settings, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch (e) { /* storage may be unavailable */ } }
+export function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } changed('settings'); }
+
+export function freshState(name = 'Gezgin') {
+  return {
+    v: 1, name, day: 1, min: 510,           // day 1, 08:30
+    money: 700,
+    needs: { food: 85, water: 90, energy: 100, hygiene: 100 },
+    battery: 100,
+    bag: [{ id: 'sandvic', n: 1 }, { id: 'su', n: 1 }, { id: 'telefon', n: 1 }, { id: 'cuzdan', n: 1 }, { id: 'pasaport', n: 1 }, { id: 'valiz', n: 1 }],
+    ticket: null,      // { code, flight, dep(abs), price, counter, gate, checkedIn, seat, bagMode, missed }
+    quest: 'pick_flight',
+    scene: 'saw', pos: null, // { x, z, yaw, pitch } once the player has moved
+    zone: 'landside',
+    ledger: [{ day: 1, min: 510, t: 'Başlangıç bütçesi', a: 700 }],
+    notifs: [], warned: {}, seen: {}, txn: 0,
+    city: null,        // city code once abroad ('ams', ...); null in Türkiye
+    photos: [],        // first photo of each place: { id, n, city, day }
+    album: [],         // kept pictures: { k, id, n, city, day, min }; the images live in their own storage key (js/game/album.js)
+    jobs: null,        // { key, list: [{ id, type, ..., state }] } offers of the day in this district
+    job: null,         // the job being done: { id, step, t0 }
+    room: null,        // hotel room: { scene, place, tier, name, until (abs min) }
+    tour: false,       // the "ten places in five countries" award has been given
+    inside: null,      // inside a building of a city: { kind, city, name, k, poi, place, from: { scene, x, z } } (js/flows/indoor.js)
+    body: 0,           // which of the character presets the player is (js/gfx/people.js, PLAYER_LOOKS)
+    wardrobe: [],      // bought clothes, shoes and bags (ids of js/data/wear.js)
+    wear: {},          // what is worn: { top, bottom, shoes, bag }
+  };
+}
+export const G = { s: freshState(), started: false };
+
+export const absMin = (s = G.s) => (s.day - 1) * 1440 + s.min;
+export function advance(mins) {
+  const s = G.s; s.min += mins;
+  while (s.min >= 1440) { s.min -= 1440; s.day++; changed('day'); }
+}
+
+// ---- money ----
+/** Returns true and books the expense, or false if the balance is too low. Never goes negative. */
+export function pay(amount, label) {
+  const s = G.s; amount = Math.round(amount * 100) / 100;
+  if (amount < 0 || s.money + 1e-9 < amount) return false;
+  s.money = Math.round((s.money - amount) * 100) / 100; s.txn++;
+  if (amount) s.ledger.push({ day: s.day, min: Math.floor(s.min), t: label, a: -amount });
+  changed('money'); return true;
+}
+export function earn(amount, label) {
+  const s = G.s; s.money = Math.round((s.money + amount) * 100) / 100; s.txn++;
+  s.ledger.push({ day: s.day, min: Math.floor(s.min), t: label, a: amount }); changed('money');
+}
+
+// ---- bag ----
+export const bagCount = id => G.s.bag.find(b => b.id === id)?.n || 0;
+export function bagAdd(id, n = 1) { const b = G.s.bag.find(x => x.id === id); if (b) b.n += n; else G.s.bag.push({ id, n }); changed('bag'); }
+export function bagRemove(id, n = 1) {
+  const i = G.s.bag.findIndex(x => x.id === id); if (i < 0 || G.s.bag[i].n < n) return false;
+  G.s.bag[i].n -= n; if (!G.s.bag[i].n) G.s.bag.splice(i, 1); changed('bag'); return true;
+}
+/** Apply an item's effect. Each need is changed independently. */
+export function applyUse(use) {
+  for (const k in use) { if (k === 'battery') G.s.battery = clamp(G.s.battery + use[k], 0, 100); else G.s.needs[k] = clamp(G.s.needs[k] + use[k], 0, 100); }
+  changed('needs');
+}
+export function consume(id) {
+  const it = ITEMS[id]; if (!it?.use || !bagRemove(id)) return false;
+  applyUse(it.use); return true;
+}
+
+// ---- needs ----
+// Change per game hour by activity. Separate rates for each need.
+const RATES = {
+  idle: { food: -3.0, water: -4.0, energy: -1.5, hygiene: -1.2 },
+  walk: { food: -4.5, water: -6.0, energy: -4.0, hygiene: -2.0 },
+  run: { food: -7.0, water: -11.0, energy: -10.0, hygiene: -4.0 },
+  sit: { food: -2.6, water: -3.2, energy: +3.0, hygiene: -1.0 },
+  travel: { food: -4.0, water: -5.0, energy: -2.0, hygiene: -1.5 },
+  work: { food: -6.0, water: -7.0, energy: -8.0, hygiene: -4.0 },
+  sleep: { food: -2.0, water: -2.5, energy: +12.5, hygiene: -0.8 },
+};
+/** Let `mins` game minutes pass doing `activity`. The only place where the clock and the needs move. */
+export function passTime(mins, activity = 'idle') {
+  if (!(mins > 0)) return;
+  const s = G.s, r = RATES[activity] || RATES.idle, h = mins / 60;
+  for (const k in r) s.needs[k] = clamp(s.needs[k] + r[k] * h, 0, 100);
+  s.battery = clamp(s.battery - 2.2 * h, 0, 100);
+  advance(mins);
+}
+export const canRun = () => G.s.needs.water >= 10 && G.s.needs.energy > 5;
+/** Movement speed factor from energy (1 = normal). */
+export const speedFactor = () => { const e = G.s.needs.energy; return e >= 30 ? 1 : 0.6 + 0.4 * (e / 30); };
+
+// ---- notifications ----
+export function notify(text, icon = '\uf0f3') {
+  G.s.notifs.unshift({ day: G.s.day, min: Math.floor(G.s.min), text, icon }); if (G.s.notifs.length > 30) G.s.notifs.length = 30;
+  changed('notif'); return text;
+}
+
+// ---- persistence ----
+let lastSave = 0;
+export function save(force = false) {
+  if (!G.started) return;
+  const now = Date.now(); if (!force && now - lastSave < 1500) return; lastSave = now;
+  G.s.savedAt = now;
+  if (G.s.ledger.length > 300) G.s.ledger.splice(1, G.s.ledger.length - 300);   // keep the first line (starting budget) and the newest entries
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.s)); } catch (e) { /* storage may be unavailable; the hot snapshot still holds the state */ }
+  cloudPush(G.s, force);
+}
+/** The newest valid save among this browser, the reload snapshot and the cloud copy. */
+export function readSave(hot) {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { raw = null; }
+  const cand = [raw, hot?.save, cloud.remote].filter(s => s && s.v === 1 && typeof s.money === 'number');
+  if (!cand.length) return null;
+  cand.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  return cand[0];
+}
+export function wipeSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } cloud.remote = null; }
+export function startWith(s) { G.s = Object.assign(freshState(), s); G.started = true; changed('all'); }
