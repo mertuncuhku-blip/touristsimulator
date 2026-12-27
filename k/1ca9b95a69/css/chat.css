@@ -1,0 +1,71 @@
+/* Conversation window (js/ui/chat.js): a panel at the bottom, the person stays visible above it. */
+.chat:focus { outline: none; }
+.chat { position: fixed; z-index: 40; left: 0; right: 0; bottom: var(--kb, 0px); margin: 0 auto; width: min(100%, 560px); max-height: min(54%, 470px); display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-radius: 14px 14px 0 0; box-shadow: var(--shadow); overflow: hidden; animation: up .22s ease-out; padding-bottom: var(--safe-b); touch-action: manipulation; }
+.chat [hidden] { display: none !important; }
+.chat-h { flex: none; display: flex; align-items: center; gap: 4px; background: var(--plate-solid); color: #fff; padding: 6px 6px 6px 14px; }
+.chat-who { flex: 1; min-width: 0; line-height: 1.1; }
+.chat-who b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 22px; letter-spacing: .02em; text-transform: uppercase; }
+.chat-who span { display: block; font-size: 13px; color: var(--sign); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-ib { width: 44px; height: 44px; flex: none; border-radius: 6px; font-size: 17px; color: #fff; }
+.chat-ib:active, .chat-ib[aria-expanded="true"], .chat-ib[aria-pressed="true"] { background: var(--blue); }
+.chat-state { flex: none; display: flex; align-items: center; gap: 7px; padding: 4px 14px; font-size: 12.5px; font-weight: 600; background: var(--paper-2); color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.chat-state .dot { width: 9px; height: 9px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink-soft); }
+.chat-state.on .dot { background: var(--good); box-shadow: none; }
+.chat-log { flex: 1 1000 auto; min-height: 64px; overflow-y: auto; padding: 10px 14px 6px; display: flex; flex-direction: column; gap: 7px; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.chat .msg { flex: none; max-width: 88%; border-radius: 10px; padding: 7px 11px; font-size: 16px; line-height: 1.32; overflow-wrap: anywhere; }
+.chat .msg p { margin: 0; }
+.chat .msg.npc { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 2px; }
+.chat .msg.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 2px; }
+.chat .msg.wait p { color: var(--ink-soft); font-style: italic; }
+.chat .msg small { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: #8a5a00; }
+.chat .msg.fb { border-left: 4px solid var(--warn); }
+.chat-info { flex: none; margin: 0; font-size: 12.5px; color: var(--ink-soft); text-align: center; }
+.chat-skip { display: block; margin-top: 6px; min-height: 40px; padding: 4px 10px; border-radius: 6px; background: var(--paper-2); font-size: 14px; font-weight: 600; }
+.chat-choices { flex: 0 1 auto; min-height: 54px; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px 10px; max-height: 158px; overflow-y: auto; touch-action: pan-y; }
+.chat-choices:empty { padding: 0; min-height: 0; }
+.chat-c { min-height: 42px; padding: 6px 13px; border-radius: 8px; background: var(--sign); color: var(--sign-ink); font-size: 15px; font-weight: 600; text-align: left; line-height: 1.15; }
+.chat-c:active { filter: brightness(.9); }
+.chat-c.seen { background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-soft); }
+.chat-c.bye { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.chat-form { flex: none; display: flex; gap: 6px; padding: 0 12px 10px; }
+.chat-form input { flex: 1; min-width: 0; height: 46px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); font: 400 16px var(--f-body); -webkit-user-select: text; user-select: text; }
+.chat-form.busy { opacity: .55; }
+.chat-send { width: 50px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 17px; }
+.chat-mem, .chat-notice { flex: 0 1 auto; overflow-y: auto; touch-action: pan-y; margin: 10px 12px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 14.5px; }
+.chat-mem p, .chat-notice p { margin: 4px 0; }
+.chat-mem ul { margin: 6px 0; padding-left: 18px; }
+.chat-mem li { margin: 2px 0; overflow-wrap: anywhere; }
+.chat-forget { min-height: 40px; padding: 4px 12px; border-radius: 6px; color: #fff; background: var(--bordo); font-weight: 600; font-size: 14px; }
+.chat-notice { border-left: 5px solid var(--sign); }
+.chat-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chat.mem .chat-log, .chat.ask .chat-log, .chat.ask .chat-choices, .chat.ask .chat-form { display: none; }
+/* the question before the first message: the text may scroll, its two buttons are always in view */
+.chat.ask { max-height: min(78%, 560px); }
+.chat.ask .chat-notice { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.chat-note-b { flex: 0 1 auto; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.chat-notice .chat-row { flex: none; }
+/* the on-screen keyboard is open: the panel takes the room that is left, the replies become one row */
+.chat.kb { max-height: min(calc(var(--vv, 100vh) - 6px), 470px); }
+.chat.ai.kb .chat-choices { flex: none; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; }
+.chat.ai.kb .chat-c { flex: none; }
+.talk-chip { position: fixed; z-index: 21; right: calc(var(--pad-r) + 6px); bottom: calc(var(--pad-b) + 98px); min-height: 44px; padding: 6px 13px; border-radius: 8px; display: flex; align-items: center; gap: 8px; background: var(--plate-solid); color: #fff; font-weight: 600; font-size: 15px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.talk-chip.lefty { right: auto; left: calc(var(--pad-l) + 6px); }
+.talk-chip kbd { font: 500 11px var(--f-mono); background: rgba(255, 255, 255, .18); border-radius: 3px; padding: 1px 5px; }
+@media (pointer: coarse) { .talk-chip kbd { display: none; } }
+/* the drawn stick is hidden, the touch area above the panel still walks: going away ends the talk; the action button would lie under the panel */
+body.chatting #hud .act, body.chatting #hud .joy, body.chatting #hud .hint, body.chatting .talk-chip { visibility: hidden; }
+@media (orientation: portrait) and (max-height: 700px) {
+  .chat { max-height: 62%; }
+  .chat.ai .chat-choices { flex: none; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; }
+  .chat.ai .chat-c { flex: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* warnings stay readable beside the panel */
+  body.chatting #hud .topbar { right: calc(min(52%, 460px) + 10px); }
+  body.chatting #hud .toasts { left: var(--pad-l); right: calc(min(52%, 460px) + 10px); top: calc(var(--pad-t) + 92px); }
+  .chat, .chat.ask { left: auto; right: 0; margin: 0; width: min(52%, 460px); max-height: calc(100% - var(--kb, 0px)); border-radius: 12px 0 0 0; padding-right: var(--safe-r); }
+  .chat-choices { max-height: 104px; }
+  body.chatting #hud .side { visibility: hidden; }
+}
+
+.chat .btn.mini { min-height: 42px; padding: 6px 14px; font-size: 16px; }

@@ -1,0 +1,67 @@
+/* The camera mode (js/ui/photo.js) and the album in the phone. Loaded after game.css: it restyles the plain camera from there. */
+.pk-tint { position: fixed; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+#hud.pk-on .topbar, #hud.pk-on .joy { display: none; }
+#hud.pk-on .toasts { top: calc(var(--pad-t) + 44px); right: var(--pad-r); z-index: 3; }
+.cam.pk { overflow: hidden; }
+/* the hand is still raising the phone (js/game/photo_pose.js): the controls come when the screen is before the eyes; they work from the first moment */
+.cam.pk-rise { animation: pk-rise .16s ease-out .34s both; } @keyframes pk-rise { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cam.pk-rise { animation: none; } }
+.pk-touch { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: grab; }
+.cam.pk .cam-frame { box-shadow: 0 0 0 200vmax rgba(9, 11, 18, .66); outline: 1px solid rgba(255, 255, 255, .55); }
+.cam.pk .cam-frame i { width: 22px; height: 22px; }
+.cam-frame.grid::before { content: ''; position: absolute; inset: 0; background:
+  linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)) 33.333% 0 / 1px 100%, linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)) 66.667% 0 / 1px 100%,
+  linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)) 0 33.333% / 100% 1px, linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)) 0 66.667% / 100% 1px; background-repeat: no-repeat; }
+.cam.pk .cam-name { top: var(--pad-t); width: max-content; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* controls: everything a thumb needs is in the lower third */
+.pk-panel { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px var(--pad-r) calc(var(--pad-b) + 4px) var(--pad-l); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: auto; }
+.pk-row { display: flex; gap: 6px; width: 100%; max-width: 400px; align-items: center; justify-content: center; }
+.pk-tabs button:not(.pk-i) { flex: 1 1 0; min-width: 0; height: 44px; border-radius: 6px; background: var(--plate); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.15; }
+.pk-tabs button b { display: block; font-family: var(--f-mono); font-size: 14px; font-weight: 500; color: var(--sign); }
+.pk-panel button[aria-pressed="true"] { background: var(--sign); color: var(--sign-ink); } .pk-panel button[aria-pressed="true"] b { color: inherit; }
+.pk-i { width: 44px; height: 44px; flex: none; border-radius: 6px; background: var(--plate); color: #fff; font-size: 17px; display: grid; place-items: center; touch-action: none; -webkit-touch-callout: none; }
+.pk-i:active { background: var(--blue); }
+.pk-shape { width: 15px; height: 20px; border: 2px solid currentColor; border-radius: 3px; transition: transform .18s; } .pk-shape.wide { transform: rotate(90deg); }
+#hud .pk-dial { -webkit-appearance: none; appearance: none; width: 100%; max-width: 400px; height: 36px; margin: 0; background: transparent; pointer-events: auto; touch-action: none; }
+.pk-dial::-webkit-slider-runnable-track { height: 14px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.75) 0 1.5px, transparent 1.5px 10%), linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)) center / 100% 2px no-repeat; }
+.pk-dial::-moz-range-track { height: 14px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.75) 0 1.5px, transparent 1.5px 10%), linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)) center / 100% 2px no-repeat; }
+.pk-dial::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 32px; margin-top: -9px; border-radius: 6px; background: var(--sign); border: 2px solid var(--sign-ink); }
+.pk-dial::-moz-range-thumb { width: 22px; height: 28px; border-radius: 6px; background: var(--sign); border: 2px solid var(--sign-ink); }
+.pk-looks button { flex: 1 1 0; min-width: 0; height: 40px; border-radius: 6px; background: var(--plate); color: #fff; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pk-dot { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .8); background: linear-gradient(135deg, #7FB2DD 50%, #B7A488 50%); }
+.pk-dot[data-dot="sicak"] { background: linear-gradient(135deg, #F2C98A 50%, #B06A34 50%); } .pk-dot[data-dot="soguk"] { background: linear-gradient(135deg, #B9D8FF 50%, #3E659B 50%); } .pk-dot[data-dot="sb"] { background: linear-gradient(135deg, #fff 50%, #222 50%); }
+.pk-main { justify-content: space-between; height: 78px; position: relative; }
+.cam.pk .cam-x, .cam.pk .cam-shot { position: static; margin: 0; flex: none; }
+.cam.pk .cam-x { width: 48px; height: 48px; }
+.cam.pk .cam-shot { width: 66px; height: 66px; order: 2; } .cam.pk .cam-x { order: 0; } .pk-main [data-p="back"] { order: 1; } .pk-main [data-p="fwd"] { order: 3; }
+.pk-panel.seated [data-p="back"], .pk-panel.seated [data-p="fwd"] { visibility: hidden; }
+.pk-last { order: 4; width: 48px; height: 48px; flex: none; border-radius: 6px; overflow: hidden; border: 2px solid #fff; background: #000; }
+.pk-last[hidden] { display: block; visibility: hidden; }
+.pk-last img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* the phone on its side: controls in a column under the shutter hand */
+@media (orientation: landscape) and (max-height: 520px) {
+  .pk-panel { left: auto; top: 0; width: calc(266px + var(--pad-r)); padding: var(--pad-t) var(--pad-r) var(--pad-b) 0; justify-content: flex-end; }
+  .pk-looks button { font-size: 12.5px; gap: 4px; } .pk-dot { width: 10px; height: 10px; }
+  .pk-tabs button:not(.pk-i) { font-size: 11px; } .pk-tabs { gap: 4px; } .pk-i { width: 42px; }
+  .lefty .pk-panel { right: auto; left: 0; width: calc(266px + var(--pad-l)); padding-left: var(--pad-l); padding-right: 0; }
+}
+@media (orientation: landscape) and (min-height: 521px) { .pk-panel { left: 50%; right: auto; width: 440px; margin-left: -220px; } }
+
+/* ---------- album in the phone ---------- */
+.shots.pk-grid { grid-template-columns: repeat(3, 1fr); }
+.pk-grid .shot > span:last-child { font-size: 11.5px; }
+.pk-count { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; } .pk-count i { flex: 1; height: 6px; border-radius: 3px; background: var(--paper-2); overflow: hidden; } .pk-count i b { display: block; height: 100%; background: var(--blue); } .pk-count.full i b { background: var(--bad); }
+.pk-open { display: block; width: 100%; padding: 0; border-radius: 8px; overflow: hidden; background: #111; } .pk-open .photo-big { display: block; max-height: 46vh; border-radius: 0; }
+.pk-cap { display: flex; align-items: center; gap: 8px; } .pk-cap p { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.pk-cap input { flex: 1; min-width: 0; height: 46px; padding: 0 12px; font: 600 16px var(--f-body); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: var(--r-s); -webkit-user-select: text; user-select: text; }
+.pk-cap .btn { min-height: 44px; padding: 6px 12px; font-size: 16px; flex: none; }
+.pk-full { background: #0B0E18; flex-direction: column; align-items: stretch; color: #fff; }
+.pk-full .pk-pic { flex: 1; min-height: 0; display: grid; place-items: center; padding: calc(var(--safe-t) + 8px) var(--safe-r) 0 var(--safe-l); }
+/* the one place where the browser's own long-press menu is wanted */
+.pk-full img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; touch-action: auto; pointer-events: auto; }
+.pk-full footer { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px var(--pad-r) var(--pad-b) var(--pad-l); }
+.pk-full footer p { flex: 1; margin: 0; font-size: 14px; } .pk-full footer p b { display: block; font-size: 15px; }
+.pk-full .btn { min-height: 44px; font-size: 17px; padding: 6px 14px; flex: none; }
+.pk-full .btn.ghost { color: #fff; box-shadow: inset 0 0 0 2px #fff; }

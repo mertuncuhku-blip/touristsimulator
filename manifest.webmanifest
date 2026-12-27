@@ -1,7 +1,7 @@
 {
  "name": "Tourist Simulator 3D",
  "short_name": "Tourist Sim",
- "description": "Tarayıcıda oynanan 3D turist simülatörü: İstanbul'dan uç; Paris, Amsterdam, Kopenhag, Brüksel ve Berlin'de gerçek haritadan kurulmuş sokaklarda gez.",
+ "description": "Arkadaşlarınla oynanan 3D gezi oyunu: aynı bağlantıyı açın, Sabiha Gökçen'de buluşun, aynı uçakla Paris'e uçun. Tarayıcıda, telefonda, hesap açmadan. Gerçek haritadan kurulmuş beş şehir.",
  "lang": "tr",
  "id": "./",
  "start_url": "./",
