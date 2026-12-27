@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tourist Simulator 3D: İstanbul'dan Avrupa'ya</title>
+<meta name="description" content="Tarayıcıda oynanan 3D turist simülatörü: İstanbul'dan uç; Paris, Amsterdam, Kopenhag, Brüksel ve Berlin'de gerçek haritadan kurulmuş sokaklarda gez.">
+<link rel="canonical" href="https://mertuncuhku-blip.github.io/touristsimulator/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tourist Simulator 3D"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Tourist Simulator 3D: İstanbul'dan Avrupa'ya"><meta property="og:description" content="Tarayıcıda oynanan 3D turist simülatörü: İstanbul'dan uç; Paris, Amsterdam, Kopenhag, Brüksel ve Berlin'de gerçek haritadan kurulmuş sokaklarda gez."><meta property="og:url" content="https://mertuncuhku-blip.github.io/touristsimulator/">
+<meta property="og:image" content="https://mertuncuhku-blip.github.io/touristsimulator/kapak.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Oyundan bir görüntü: Paris'te Zafer Takı">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="192x192" href="simge-192.png"><link rel="apple-touch-icon" href="simge-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#131C33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=DM+Mono:wght@400;500&family=Sofia+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/chat.css"><!-- [px:talk] -->
+<link rel="stylesheet" href="css/photo.css">
+<link rel="stylesheet" href="css/cafe.css"><!-- [px:cafe] -->
+</head>
+<body>
+<canvas id="game" aria-label="Oyun görüntüsü"></canvas>
+<div id="hud" hidden></div>
+<div id="overlay-root"></div>
+<div id="boot"><div class="boot-plate"><i class="ic">&#xf5b0;</i><b>Terminal hazırlanıyor</b><span id="boot-msg">Yükleniyor…</span></div></div>
+<script>
+// Runs before the game's code. If that code does not come (three.js, one of our own files) or this browser cannot run it, the plate says so in one sentence and offers one button.
+(function () {
+  var box = document.querySelector('.boot-plate'), title = box.querySelector('b'), msg = document.getElementById('boot-msg'), was = [title.textContent, msg.textContent], here = false, btn = null;
+  function fail(text) {
+    title.textContent = 'Oyun açılamadı'; msg.textContent = text; box.setAttribute('role', 'alert');
+    if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = 'Yeniden dene'; btn.addEventListener('click', function () { btn.disabled = true; location.reload(); }); box.appendChild(btn); }
+  }
+  function net() { return navigator.onLine === false ? 'İnternet bağlantısı yok' : 'Bağlantı koptu ya da çok yavaş'; }
+  var timer = setTimeout(function () { if (!here) fail(net() + ': oyunun dosyaları hâlâ gelmedi. Bağlantını denetleyip yeniden dene.'); }, 40000);
+  addEventListener('error', function (e) { if (!here && e.message) fail('Oyun bu tarayıcıda başlamadı. Tarayıcını güncelleyip yeniden dene.'); });
+  window.TS_BOOT = {
+    fail: fail,
+    lost: function () { if (!here) fail(net() + ': oyunun dosyaları inmedi. Bağlantını denetleyip yeniden dene.'); },
+    here: function () { here = true; clearTimeout(timer); if (btn) { btn.remove(); btn = null; box.removeAttribute('role'); title.textContent = was[0]; msg.textContent = was[1]; } }
+  };
+}());
+</script>
+<script type="module" src="js/main.js" onerror="TS_BOOT.lost()"></script>
+</body>
+</html>
