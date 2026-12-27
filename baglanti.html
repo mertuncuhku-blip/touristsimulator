@@ -35,7 +35,7 @@ li small { grid-column: 2 / -1; font: 13px/1.3 "DM Mono", monospace; color: var(
 <script>setTimeout(function () { if (!window.BASLADI) { document.getElementById('sonuc').textContent = 'Sayfa tam yüklenmedi'; document.getElementById('soz').textContent = 'Bağlantını denetleyip sayfayı yenile. Sürerse tarayıcını güncelle.'; } }, 15000);</script>
 <script type="module">
 // Oyunun kendi ağ kodunu kullanır (js/net/mqtt.js, js/net/carrier_mqtt.js): burada çalışan, oyunda da çalışır. İlk bölüm sunucuları tek tek dener:
-// bağlan, bir konuyu dinle, oraya beş küçük paket yolla, geri gelme süresini ölç. İkinci bölüm oyundaki şifreli odanın aynısını açar.
+// bağlan, oyundaki gibi bir odayı dinle (…/+), oraya beş küçük paket yolla, geri gelme süresini ölç. İkinci bölüm oyundaki şifreli odanın aynısını açar.
 import { connect } from './k/5643e4569a/js/net/mqtt.js';
 import { open, brokerList } from './k/5643e4569a/js/net/carrier_mqtt.js';
 window.BASLADI = true;
@@ -45,11 +45,11 @@ let sonuc = [], oteki = 0;
 
 function dene(s) {
   return new Promise(ok => {
-    let c = null, bitti = false, i = 0, gitti = 0, paket = null; const sure = [], konu = `ts3d/deneme/${onalti(16)}`, basla = performance.now(); let acik = 0;
+    let c = null, bitti = false, i = 0, gitti = 0, paket = null; const sure = [], oda = `ts3d/deneme/${onalti(16)}/`, konu = oda + onalti(8), basla = performance.now(); let acik = 0;
     const bit = (d, neden = '') => { if (bitti) return; bitti = true; clearTimeout(z); c?.close(); sure.sort((a, b) => a - b); ok({ d, neden, ms: Math.round(sure[sure.length >> 1] || 0), acik: Math.round(acik) }); };
     const z = setTimeout(() => bit(acik ? 'sustu' : 'yok'), 12000), yolla = () => { paket = rastgele(240); gitti = performance.now(); if (!c.publish(konu, paket)) bit('yok'); };
     c = connect(s.url, { id: 'ts' + onalti(8), user: s.user, pass: s.pass,
-      onOpen: () => { acik = performance.now() - basla; c.subscribe(konu).then(yolla, () => bit('ret')); },
+      onOpen: () => { acik = performance.now() - basla; c.subscribe(oda + '+').then(yolla, () => bit('ret')); },
       onMessage: (k, b) => { if (k !== konu || !paket || b.length !== paket.length || b.some((v, n) => v !== paket[n])) return; sure.push(performance.now() - gitti); if (++i < 5) setTimeout(yolla, 120); else bit('iyi'); },
       onClose: neden => bit(neden.startsWith('refused') ? 'ret' : 'yok', neden) });
   });
@@ -68,7 +68,7 @@ async function hepsi() {
       : ['kotu', 'Hiçbir sunucuya ulaşılamadı', 'Wi-Fi açıksa kapatıp mobil veriyle, mobil verideysen Wi-Fi ile yeniden dene.'];
   $('kopya').disabled = $('yine').disabled = false;
 }
-const ozet = () => `Bağlantı denemesi ${new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}: ${sonuc.map(r => `${r.ad} ${r.d === 'iyi' ? `${r.ms} ms (açılış ${r.acik})` : SOZ[r.d][1] + (r.neden ? ` (${r.neden})` : '')}`).join('; ')}. Başka telefon: ${oteki}.${navigator.connection?.type ? ` Ağ: ${navigator.connection.type}.` : ''}`;
+const ozet = () => `Bağlantı denemesi ${new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}: ${sonuc.map(r => `${r.ad} ${r.d === 'iyi' ? `${r.ms} ms (açılış ${r.acik})` : SOZ[r.d][1] + (r.neden ? ` (${r.neden})` : '')}`).join('; ')}. Oda: ${oda.info().brokers.filter(b => b.good).length}/${sunucular.length} sunucu; başka telefon: ${oteki}.${navigator.connection?.type ? ` Ağ: ${navigator.connection.type}.` : ''}`;
 async function kopyala(yazi, dugme, oldu) {
   let tamam = false; try { await navigator.clipboard.writeText(yazi); tamam = true; } catch (e) { const t = document.createElement('textarea'); t.value = yazi; document.body.append(t); t.select(); try { tamam = document.execCommand('copy'); } catch (e2) { /* aşağıda söylenir */ } t.remove(); }
   const eski = dugme.dataset.ad ||= dugme.textContent; dugme.textContent = tamam ? oldu : 'Kopyalanamadı, ekran görüntüsü al'; setTimeout(() => { dugme.textContent = eski; }, 2600);
