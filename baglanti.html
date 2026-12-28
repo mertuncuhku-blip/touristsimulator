@@ -36,8 +36,8 @@ li small { grid-column: 2 / -1; font: 13px/1.3 "DM Mono", monospace; color: var(
 <script type="module">
 // Oyunun kendi ağ kodunu kullanır (js/net/mqtt.js, js/net/carrier_mqtt.js): burada çalışan, oyunda da çalışır. İlk bölüm sunucuları tek tek dener:
 // bağlan, oyundaki gibi bir odayı dinle (…/+), oraya beş küçük paket yolla, geri gelme süresini ölç. İkinci bölüm oyundaki şifreli odanın aynısını açar.
-import { connect } from './k/a7f48eca04/js/net/mqtt.js';
-import { open, brokerList } from './k/a7f48eca04/js/net/carrier_mqtt.js';
+import { connect } from './k/16076bc8cb/js/net/mqtt.js';
+import { open, brokerList } from './k/16076bc8cb/js/net/carrier_mqtt.js';
 window.BASLADI = true;
 const $ = id => document.getElementById(id), sunucular = brokerList(), rastgele = n => crypto.getRandomValues(new Uint8Array(n)), onalti = n => Array.from(rastgele(n), v => v.toString(16).padStart(2, '0')).join('');
 const SOZ = { bekle: ['', 'deneniyor'], iyi: ['iyi', 'çalışıyor'], yok: ['kotu', 'yanıt vermedi'], ret: ['kotu', 'kabul etmedi'], sustu: ['orta', 'geri göndermedi'] };
