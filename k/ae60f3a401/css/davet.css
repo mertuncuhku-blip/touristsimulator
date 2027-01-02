@@ -1,0 +1,43 @@
+/* The way in with friends (js/ui/davet.js): the card on the title screen and the bar of the first minute. Ticket paper under a black airport plate, like the rest of the game. */
+.dv-wrap { position: absolute; inset: 0; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 8px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 8px); background: linear-gradient(180deg, rgba(8, 10, 18, .3), rgba(8, 10, 18, .12) 30%, rgba(8, 10, 18, .8)); }
+.dv-wrap > * { flex: none; } .dv-wrap .dv-sign { margin: auto 0; align-self: center; color: #fff; }
+.dv-card { width: min(100%, 460px); background: var(--paper); color: var(--ink); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); animation: up .22s ease-out; margin-top: auto; } .dv-sign + .dv-card { margin-top: 0; }
+.dv-card > header { display: flex; align-items: center; gap: 11px; background: var(--plate-solid); color: #fff; padding: 9px 14px 9px 10px; } .dv-card > header .ic { width: 34px; height: 34px; display: grid; place-items: center; background: var(--blue); border-radius: 4px; font-size: 16px; } .dv-card h2 { font-size: 25px; }
+.dv-b, .dv-main, .dv-go { display: flex; flex-direction: column; gap: 10px; min-width: 0; } .dv-b { padding: 11px 14px 4px; }
+.dv-card p { margin: 0; } .dv-lead { font-size: 15.5px; line-height: 1.32; text-wrap: pretty; } .dv-word { background: #fff4d6; border-left: 4px solid var(--warn); border-radius: 4px; padding: 9px 10px; }
+.dv-field { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; align-items: baseline; } .dv-field label { font-weight: 800; font-size: 15px; } .dv-field small { font-size: 13.5px; color: var(--ink-soft); text-align: right; } .dv-field input { grid-column: 1 / -1; min-height: 48px; font-size: 17px; font-weight: 600; padding: 8px 12px; } .dv-field input::placeholder { color: var(--ink-soft); font-weight: 400; opacity: 1; }
+.dv-people { border: 0; margin: 0; padding: 0; min-width: 0; }
+/* one row, pushed sideways; half a person at the edge says that there are more */
+.dv-row { position: relative; display: flex; gap: 10px; overflow-x: auto; touch-action: pan-x; overscroll-behavior: contain; scrollbar-width: none; margin: 0 -14px; padding: 5px 16px 6px; -webkit-overflow-scrolling: touch; } .dv-row::-webkit-scrollbar { display: none; }
+.dv-row .fr-pt { flex: none; width: 66px; } .dv-row .fr-pt .fr-face { aspect-ratio: 5 / 6; border-radius: 9px; }
+.dv-join { min-height: 54px; width: 100%; font-size: 25px; } .dv-join[disabled] { opacity: .75; }
+.dv-send { width: 100%; } .dv-url { font: 400 13px/1.35 var(--f-mono); overflow-wrap: anywhere; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; -webkit-user-select: all; user-select: all; }
+.dv-notes { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.32; color: #4C5670; } .dv-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; margin-top: -6px; }
+.dv-quiet { min-height: 44px; padding: 6px 6px; font-weight: 700; font-size: 14.5px; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; border-radius: 6px; } .dv-quiet:active { background: var(--paper-2); }
+@media (max-height: 700px) { .dv-wrap .dv-sign { display: none; } .dv-sign + .dv-card { margin-top: auto; } }
+@media (max-height: 600px) and (orientation: portrait) { .dv-wrap { padding-top: calc(var(--safe-t) + 4px); padding-bottom: calc(var(--safe-b) + 4px); } .dv-card > header { padding-block: 6px; } .dv-card h2 { font-size: 23px; } .dv-b { padding-top: 9px; } .dv-b, .dv-main, .dv-go { gap: 7px; } .dv-lead { font-size: 15px; line-height: 1.28; } .dv-row .fr-pt { width: 62px; } .dv-row .fr-pt .fr-face { aspect-ratio: 7 / 8; } .dv-send { min-height: 44px; font-size: 18px; } .dv-join { min-height: 50px; } .dv-field input { min-height: 44px; } .dv-notes { gap: 2px; line-height: 1.28; } .dv-foot { margin-top: -8px; } .dv-b { padding-bottom: 0; } }
+@media (min-height: 701px) { .dv-row .fr-pt { width: 76px; } .dv-b { padding-top: 14px; } .dv-b, .dv-main, .dv-go { gap: 13px; } .dv-notes { font-size: 13px; } }
+/* the keyboard is open: the name at the top, the rest can be pushed */
+.dv-wrap.keys .dv-sign, .dv-wrap.keys .dv-lead, .dv-wrap.keys .dv-send { display: none; } .dv-wrap.keys .dv-card { margin-top: 0; margin-bottom: auto; } .dv-wrap.keys header { padding-block: 5px; }
+@media (orientation: landscape) and (max-height: 430px) and (min-width: 520px) {
+  .dv-card { width: min(100%, 780px); margin: auto 0; } .dv-card > header { padding: 5px 12px 5px 8px; } .dv-card h2 { font-size: 22px; } .dv-card > header .ic { width: 30px; height: 30px; }
+  .dv-b { flex-direction: row; gap: 18px; padding: 10px 14px 4px; } .dv-main { flex: 1.15 1 0; gap: 8px; } .dv-go { flex: 1 1 0; gap: 8px; justify-content: center; } .dv-row { margin-right: 0; } .dv-row .fr-pt { width: 56px; } .dv-send { min-height: 44px; }
+}
+
+/* the bar over the street: on the way, alone, no connection */
+.dv-bar { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--pad-b) + 158px); transform: translateX(-50%); width: min(100% - 20px, 372px); display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; padding: 10px 6px 10px 14px; background: rgba(12, 14, 20, .93); color: #fff; border-radius: 12px; box-shadow: 0 10px 28px rgba(4, 8, 20, .4); pointer-events: auto; font-size: 15px; line-height: 1.3; animation: dv-in .2s ease-out; }
+@keyframes dv-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.dv-bar .dv-i { color: var(--sign); font-size: 19px; } .dv-bar.fail .dv-i { color: #FF8A80; } .dv-bar p { margin: 0; min-width: 0; } .dv-bar .dv-x { width: 44px; height: 44px; border-radius: 8px; font-size: 16px; } .dv-bar .dv-x:active { background: rgba(255, 255, 255, .16); }
+.dv-bar .dv-do { grid-column: 1 / -1; min-height: 46px; margin-right: 8px; font-size: 18px; } .dv-bar .dv-url { grid-column: 1 / -1; margin-right: 8px; } .dv-bar.wait { grid-template-columns: auto 1fr; padding-block: 13px; } .dv-bar.wait .dv-i { animation: dv-look 1.2s infinite ease-in-out; }
+@keyframes dv-look { 50% { opacity: .35; } }
+.dv-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#hud.dv-barred .hint { bottom: calc(var(--pad-b) + 292px); } @media (max-height: 600px) { #hud.dv-barred .hint { bottom: calc(var(--pad-b) + 196px); } }
+#hud.cam-on .dv-bar, #hud.fr-on .dv-bar, #hud.fr-carded .dv-bar { display: none; }
+/* a low screen: one row, so that the friends who come are not behind it */
+@media (max-height: 600px) { .dv-bar { bottom: calc(var(--pad-b) + 122px); grid-template-columns: 1fr auto auto; gap: 8px 4px; padding: 7px 4px 7px 12px; font-size: 14px; line-height: 1.28; } .dv-bar:not(.wait) .dv-i { display: none; } .dv-bar .dv-do { grid-column: 2; grid-row: 1; margin: 0; padding: 6px 12px; font-size: 16px; min-height: 44px; } .dv-bar .dv-x { grid-column: 3; grid-row: 1; width: 40px; } .dv-bar .more { display: none; } }
+@media (orientation: landscape) and (max-height: 430px) { .dv-bar { bottom: calc(var(--pad-b) + 4px); width: min(100% - 400px, 380px); } }
+
+/* while a place is being built the page stands still: only what the compositor moves by itself still moves */
+#boot:not(.done) .boot-plate:not([role=alert]) > .ic { animation: dv-fly 1.5s infinite ease-in-out; will-change: transform; }
+@keyframes dv-fly { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .dv-card, .dv-bar { animation: none; } }

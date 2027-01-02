@@ -1,0 +1,67 @@
+/* Gezgin — design tokens and base components.
+   Layout idea: full-bleed 3D world; UI speaks airport wayfinding (yellow plates, black pictograms)
+   and travel paper (ticket stock, passport stamps, receipts). Single dark-on-paper theme by choice. */
+:root {
+  color-scheme: light;
+  --ink: #131C33;            /* deep navy ink: text on paper, dark HUD plates */
+  --ink-2: #2A3553;
+  --ink-soft: #5B6684;
+  --paper: #F1F4F6;          /* cool ticket stock */
+  --paper-2: #E2E8EC;
+  --line: #C9D2D9;
+  --sign: #FFC629;           /* wayfinding yellow: primary actions */
+  --sign-ink: #15171C;
+  --bordo: #8E1B2E;          /* passport burgundy: brand, headers */
+  --stamp-blue: #2D4FA3;
+  --stamp-red: #C23A3A;
+  --stamp-green: #2E7D5B;
+  --good: #2E9E6B;
+  --warn: #E8A020;
+  --bad: #D9433F;
+  --f-display: "Big Shoulders Display", "Arial Narrow", "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Helvetica Neue", sans-serif;
+  --f-body: "Sofia Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r: 14px;
+  --r-s: 8px;
+  --shadow: 0 10px 30px rgba(10, 16, 35, .35);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--ink); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.35;
+  overflow: hidden; overscroll-behavior: none; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--stamp-blue); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1; margin: 0; text-wrap: balance; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.ic { font-family: "Font Awesome 6 Free"; font-weight: 900; font-style: normal; display: inline-block; line-height: 1; }
+
+/* ---- shared buttons ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 10px 18px; border-radius: var(--r-s);
+  background: var(--sign); color: var(--sign-ink);
+  font-family: var(--f-display); font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: .04em;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .28); transition: transform .06s, box-shadow .06s;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .28); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.dark { background: var(--ink); color: var(--paper); }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+
+/* ---- layers ---- */
+#game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+#overlay-root { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+#overlay-root > * { pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

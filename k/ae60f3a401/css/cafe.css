@@ -1,0 +1,33 @@
+/* Kafe: menü sayfası, masadaki yudum ve ısırık çubuğu, baristanın altyazısı (js/flows/cafe_px.js). */
+.cafe-menu .sheet { width: min(100%, 580px); background: #f4efe4; }
+.cafe-menu .sheet-b { gap: 8px; padding-bottom: 0; }
+.cafe-menu h3 { margin: 4px 0 0; font: 800 19px/1.1 var(--f-display); letter-spacing: .02em; }
+.cafe-menu h3 small { font: 400 13px var(--f-body); font-style: italic; color: #6d6252; margin-left: 4px; }
+.cafe-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+.cafe-card { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; align-items: end; text-align: left; padding: 8px 10px 9px; background: #fff; border: 1px solid #ddd2bd; border-radius: 10px; color: var(--ink); min-height: 48px; }
+.cafe-card img { grid-column: 1 / -1; width: 100%; height: 104px; object-fit: contain; border-radius: 6px; background: linear-gradient(#efe6d5, #e4d8c2); margin-bottom: 5px; }
+.cafe-card b { font-size: 15.5px; line-height: 1.15; } .cafe-card em { font: 500 15px var(--f-mono); white-space: nowrap; }
+.cafe-card span { grid-column: 1 / -1; order: 5; font-size: 12.5px; color: var(--ink-soft); }
+.cafe-card.in { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cafe-card i { position: absolute; top: 6px; right: 6px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--sign); color: var(--sign-ink); font: 800 15px/26px var(--f-body); text-align: center; }
+.cafe-card s { position: absolute; top: 8px; left: 8px; text-decoration: none; background: var(--bordo); color: #fff; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 3px; }
+.cafe-card[disabled] { opacity: .42; }
+.cafe-sum { position: sticky; bottom: 0; margin: 4px -14px 0; padding: 10px 14px calc(var(--safe-b) + 14px); background: #f4efe4; border-top: 1px solid #ddd2bd; display: flex; flex-direction: column; gap: 9px; }
+.cafe-sum .receipt div { padding: 5px 0; font-size: 14.5px; }
+.cafe-sum .rm { width: 32px; height: 30px; margin: -6px -8px -6px 2px; font-size: 19px; line-height: 1; color: var(--stamp-red); }
+
+.cafe-bar { position: absolute; left: var(--pad-l); bottom: calc(var(--pad-b) + 18px); display: flex; gap: 8px; max-width: calc(100% - var(--pad-l) - var(--pad-r) - 118px); }
+.cafe-bar[hidden], .cafe-cap[hidden] { display: none; }
+.cafe-bar button { display: flex; align-items: center; gap: 7px; min-height: 58px; min-width: 0; padding: 5px 11px 5px 6px; border-radius: 10px; background: var(--plate-solid, #131c33); color: #fff; box-shadow: var(--shadow); text-align: left; }
+.cafe-bar button:active { transform: translateY(1px); } .cafe-bar button[disabled] { opacity: .5; }
+.cafe-bar img { width: 46px; height: 46px; object-fit: contain; border-radius: 7px; background: #efe6d5; flex: none; } .cafe-bar img[src=""] { visibility: hidden; }
+.cafe-bar span { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .cafe-bar b { font-size: 15px; line-height: 1.1; white-space: nowrap; }
+.cafe-bar i { display: flex; gap: 3px; } .cafe-bar u { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .55); } .cafe-bar u.on { background: var(--sign); border-color: var(--sign); }
+#hud.cafe-sit .joy { display: none; }
+#hud.cam-on .cafe-bar, #hud.cam-on .cafe-cap { display: none; }
+#hud.cafe-sit .act { min-width: 0; max-width: 108px; padding: 8px 10px; gap: 7px; font-size: 18px; } #hud.cafe-sit .act small { display: none; }
+
+.cafe-cap { position: absolute; left: 50%; bottom: calc(var(--pad-b) + 158px); transform: translateX(-50%); width: max-content; max-width: min(88%, 440px); padding: 8px 14px 9px; border-radius: 6px; background: rgba(12, 16, 28, .82); text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.cafe-cap small { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--sign); } .cafe-cap q { font-style: italic; font-size: 14.5px; opacity: .85; quotes: "« " " »"; } .cafe-cap span { font-size: 16px; font-weight: 600; }
+@media (max-width: 420px) { .cafe-bar img { width: 38px; height: 38px; } .cafe-bar button { padding-right: 8px; gap: 5px; } .cafe-bar b { font-size: 14px; } .cafe-bar { gap: 6px; } }
+@media (orientation: landscape) and (max-height: 430px) { .cafe-cap { bottom: calc(var(--pad-b) + 88px); } .cafe-bar { bottom: calc(var(--pad-b) + 8px); } }
